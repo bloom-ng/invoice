@@ -23,8 +23,7 @@ function View() {
 		try {
 			let res = await (mode === "receipt"
 				? Requests.ReceiptView(id)
-				: Requests.InvoiceView(id)
-			);
+				: Requests.InvoiceView(id));
 			setItem(res);
 			setLineItems(JSON.parse(res.line_items));
 		} catch (error) {}
@@ -50,13 +49,15 @@ function View() {
 	};
 
 	const getServiceCharge = () => {
-		return (
-			((getSubtotal() - item.discount) * item.service_charge) / 100
-		);
+		return ((getSubtotal() - item.discount) * item.service_charge) / 100;
 	};
 
 	const getNetTotal = () => {
 		return getSubtotal() + getVat() + getServiceCharge() - item.discount;
+	};
+
+	const getOutstandingBalance = () => {
+		return getNetTotal() - item.amount_paid;
 	};
 
 	const getDate = (date) => {
@@ -99,12 +100,20 @@ function View() {
 							<div>
 								<div className="flex flex-row-reverse">
 									<div className="text-[60px] font-bold text-[#ff8100]">
-										<u>{mode === "receipt" ? "RECEIPT" : "INVOICE"}</u>
+										<u>
+											{mode === "receipt"
+												? "RECEIPT"
+												: "INVOICE"}
+										</u>
 									</div>
 								</div>
 								<div className="flex flex-row-reverse gap-10 leading-[16px]">
 									<div className="">
-										<p className="font-bold">{mode === "receipt" ? "Receipt No:" : "Invoice No:"}</p>
+										<p className="font-bold">
+											{mode === "receipt"
+												? "Receipt No:"
+												: "Invoice No:"}
+										</p>
 										<p>
 											{mode === "receipt" ? "REC" : "INV"}
 											{mainDate(item?.created_at)}
@@ -120,9 +129,7 @@ function View() {
 									<p className="font-bold leading-[22px]">
 										{item?.billed_to_line_1}
 									</p>
-									<p className="">
-										{item?.billed_to_line_2}
-									</p>
+									<p className="">{item?.billed_to_line_2}</p>
 									<p>{item?.billed_to_line_3}</p>
 								</div>
 							</div>
@@ -132,7 +139,10 @@ function View() {
 						<table className="w-full text-sm text-left text-black ">
 							<thead className="text-[14px] text-black font-bold border-b border-b-[#C63028]">
 								<tr>
-									<th scope="col" className="px-12 py-3 border-b border-b-white">
+									<th
+										scope="col"
+										className="px-12 py-3 border-b border-b-white"
+									>
 										No.
 									</th>
 									<th scope="col" className="pr-6 py-3">
@@ -153,23 +163,34 @@ function View() {
 								{lineItems?.length > 0 &&
 									lineItems?.map((row, index) => {
 										return (
-											<tr key={index} className="bg-white border-b border-b-[#C63028] ">
-												<th scope="row" className="w-10 px-12 text-bold py-4 font-medium border-b border-b-white text-gray-900 ">
+											<tr
+												key={index}
+												className="bg-white border-b border-b-[#C63028] "
+											>
+												<th
+													scope="row"
+													className="w-10 px-12 text-bold py-4 font-medium border-b border-b-white text-gray-900 "
+												>
 													0{index + 1}
 												</th>
 												<td className="pr-6 py-4 w-full">
-													{row?.item} <br /> {row?.desc}
+													{row?.item} <br />{" "}
+													{row?.desc}
 												</td>
 												<td className="px-6 py-4">
 													{item?.currency}
-													{Number(row?.price).toLocaleString()}
+													{Number(
+														row?.price
+													).toLocaleString()}
 												</td>
 												<td className="px-6 py-4">
 													{row?.qty}
 												</td>
 												<td className="px-6 py-4">
 													{item?.currency}
-													{(row?.qty * row?.price).toLocaleString()}
+													{(
+														row?.qty * row?.price
+													).toLocaleString()}
 												</td>
 											</tr>
 										);
@@ -232,8 +253,7 @@ function View() {
 										<div className="p-4  bg-[#FFCD9A]">
 											{item?.currency}
 											{(
-												getSubtotal() -
-												item?.discount
+												getSubtotal() - item?.discount
 											).toLocaleString()}
 										</div>
 										<div className="p-4  bg-[#FFE6CD]">
@@ -261,26 +281,63 @@ function View() {
 										Total:
 									</div>
 									<div className="px-6 py-4 text-white font-bold">
-										{item?.currency} {parseFloat(getNetTotal().toFixed(2)).toLocaleString()}
+										{item?.currency}{" "}
+										{parseFloat(
+											getNetTotal().toFixed(2)
+										).toLocaleString()}
+									</div>
+								</div>
+
+								<div className="flex justify-between w-full bg-[#FFE6CD] mt-4">
+									<div className="px-6 py-4 text-black font-bold">
+										Amount Paid:
+									</div>
+									<div className="px-6 py-4 text-black font-bold">
+										{item?.currency}{" "}
+										{parseFloat(
+											item?.amount_paid ?? 0
+										).toLocaleString()}
+									</div>
+								</div>
+
+								<div className="flex justify-between w-full bg-[#FFCD9A] mt-4">
+									<div className="px-6 py-4 text-black font-bold">
+										Outstanding Balance:
+									</div>
+									<div className="px-6 py-4 text-black font-bold">
+										{item?.currency}{" "}
+										{parseFloat(
+											getOutstandingBalance().toFixed(2)
+										).toLocaleString()}
 									</div>
 								</div>
 							</div>
 						</div>
-						<div className="pt-12 pb-4 px-12 flex gap-8">
-							<div className="w-9/15">
+						<div className="pt-12 pb-4 px-12 flex gap-8 w-[90vw]">
+							{/* <div className="w-9/15">
 								<p className="text-md font-bold">Note: </p>
 								<p className="text-sm self-start">
-									Kindly pay to the Account number provided in the {mode === "receipt" ? "receipt" : "invoice"}, kindly share payment receipt after payment has been made. If for any reason a refund is requested, administrative charge will be applied before refunds is made.
+									Kindly pay to the Account number provided in
+									the{" "}
+									{mode === "receipt" ? "receipt" : "invoice"}
+									, kindly share payment receipt after payment
+									has been made. If for any reason a refund is
+									requested, administrative charge will be
+									applied before refunds is made.
 								</p>
 							</div>
 							<div className="w-6/15 text-sm">
 								<div className="text-black">
-									<span className="font-bold">PAY TO : &nbsp;&nbsp;&nbsp;</span>
-									<p className="text-md">{item?.account_name}</p>
+									<span className="font-bold">
+										PAY TO : &nbsp;&nbsp;&nbsp;
+									</span>
+									<p className="text-md">
+										{item?.account_name}
+									</p>
 									<p>{item?.bank_name}</p>
 									<p>{item?.account_number}</p>
 								</div>
-							</div>
+							</div> */}
 						</div>
 						<div className=" px-12 pb-6">
 							<div className="flex flex-row text-xs gap-2 justify-between border-t border-t-[#C63028]">
@@ -290,25 +347,44 @@ function View() {
 									</p>
 								</div>
 								<div className="flex flex-col pt-8 items-center gap-2">
-									<img className="w-6" src="/viber.svg" alt="" />
+									<img
+										className="w-6"
+										src="/viber.svg"
+										alt=""
+									/>
 									<p className="text-md font-semibold">
 										{company?.phone}
 									</p>
 								</div>
 								<div className="flex flex-col pt-8 items-center gap-2">
-									<img className="w-6" src="/link.svg" alt="" />
+									<img
+										className="w-6"
+										src="/link.svg"
+										alt=""
+									/>
 									<p className="text-md font-semibold">
-										<a href="https://bloomdigitmedia.com" target="_blank" rel="noopener noreferrer">
+										<a
+											href="https://bloomdigitmedia.com"
+											target="_blank"
+											rel="noopener noreferrer"
+										>
 											bloomdigitmedia.com
 										</a>
 									</p>
 								</div>
 								<div className="flex flex-col pt-8 items-center gap-2">
-									<img className="w-6" src="/location.svg" alt="" />
+									<img
+										className="w-6"
+										src="/location.svg"
+										alt=""
+									/>
 									<p className="text-md font-semibold text-center">
-										Plot 91A, 43 Cres,<br />
-										Gwarinpa Estate, Gwarinpa 901108<br />
-										Abuja, Nigeria<br />
+										Plot 91A, 43 Cres,
+										<br />
+										Gwarinpa Estate, Gwarinpa 901108
+										<br />
+										Abuja, Nigeria
+										<br />
 									</p>
 								</div>
 							</div>

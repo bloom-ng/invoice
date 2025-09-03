@@ -76,8 +76,7 @@ function Edit() {
 		try {
 			let res = await (mode === "receipt"
 				? Requests.ReceiptView(id)
-				: Requests.InvoiceView(id)
-			);
+				: Requests.InvoiceView(id));
 			setFormData({ ...res, line_items: JSON.parse(res.line_items) });
 			setLineItems(JSON.parse(res.line_items));
 		} catch (error) {}
@@ -86,6 +85,8 @@ function Edit() {
 	const updateItem = async () => {
 		let data = {
 			...formData,
+			account_number: formData.account_number?.toString(),
+			amount_paid: parseFloat(formData.amount_paid),
 			line_items: JSON.stringify(lineItems),
 		};
 
@@ -93,8 +94,7 @@ function Edit() {
 			setLoading(true);
 			let res = await (mode === "receipt"
 				? Requests.ReceiptUpdate(data, params?.id)
-				: Requests.InvoiceUpdate(data, params?.id)
-			);
+				: Requests.InvoiceUpdate(data, params?.id));
 			navigate(mode === "receipt" ? "/receipts" : "/invoices");
 		} catch (error) {
 			alert("Something went wrong");
@@ -108,7 +108,11 @@ function Edit() {
 				<div className="my-4 flex justify-start">
 					<button
 						className="uppercase shadow px-2 text-blue-700 hover:bg-slate-100"
-						onClick={() => navigate(mode === "receipt" ? "/receipts" : "/invoices")}
+						onClick={() =>
+							navigate(
+								mode === "receipt" ? "/receipts" : "/invoices"
+							)
+						}
 					>
 						{mode === "receipt" ? "Receipts" : "Invoices"}
 					</button>
@@ -149,6 +153,19 @@ function Edit() {
 						type="number"
 						name="discount"
 						defaultValue={formData?.discount}
+						onChange={(e) =>
+							handleChange(e.target.name, e.target.value)
+						}
+						required
+					/>
+				</div>
+				<div className="mb-2">
+					<label htmlFor="">Amount Paid</label>
+					<input
+						className="border border-gray-300 mx-2 text-gray-900 text-sm rounded p-0.5"
+						type="number"
+						name="amount_paid"
+						defaultValue={formData?.amount_paid}
 						onChange={(e) =>
 							handleChange(e.target.name, e.target.value)
 						}

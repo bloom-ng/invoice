@@ -31,6 +31,7 @@ function Create({}) {
 		bank_name: null,
 		currency: "₦",
 		discount: 0,
+		amount_paid: 0,
 	});
 	const [lineItems, setLineItems] = React.useState([
 		{ item: "", desc: "", qty: "", price: "" },
@@ -73,8 +74,7 @@ function Create({}) {
 			setLoading(true);
 			let res = await (mode === "receipt"
 				? Requests.ReceiptCreate(data)
-				: Requests.InvoiceCreate(data)
-			);
+				: Requests.InvoiceCreate(data));
 			navigate(mode === "receipt" ? "/receipts" : "/invoices");
 		} catch (error) {
 			alert("Something went wrong");
@@ -82,13 +82,29 @@ function Create({}) {
 		}
 	};
 
+	const subtotal = lineItems.reduce((sum, item) => {
+		const qty = parseFloat(item.qty) || 0;
+		const price = parseFloat(item.price) || 0;
+		return sum + qty * price;
+	}, 0);
+
+	const vatAmount = subtotal * (formData.vat / 100);
+	const serviceChargeAmount = subtotal * (formData.service_charge / 100);
+	const total =
+		subtotal + vatAmount + serviceChargeAmount - formData.discount;
+	const outstanding = total - (formData.amount_paid || 0);
+
 	return (
 		<>
 			<div className="m-5">
 				<div className="my-4 flex justify-start">
 					<button
 						className="uppercase shadow px-2 text-blue-700 hover:bg-slate-100"
-						onClick={() => navigate(mode === "receipt" ? "/receipts" : "/invoices")}
+						onClick={() =>
+							navigate(
+								mode === "receipt" ? "/receipts" : "/invoices"
+							)
+						}
 					>
 						{mode === "receipt" ? "Receipts" : "Invoices"}
 					</button>
@@ -131,6 +147,20 @@ function Create({}) {
 						type="number"
 						name="discount"
 						defaultValue={formData?.discount}
+						onChange={(e) =>
+							handleChange(e.target.name, e.target.value)
+						}
+						required
+					/>
+				</div>
+
+				<div className="mb-2">
+					<label htmlFor=""> Amount Paid</label>
+					<input
+						className="border border-gray-300 mx-2 text-gray-900 text-sm rounded p-0.5"
+						type="number"
+						name="amount_paid"
+						defaultValue={formData?.amount_paid}
 						onChange={(e) =>
 							handleChange(e.target.name, e.target.value)
 						}
@@ -369,6 +399,11 @@ function Create({}) {
 				>
 					Add Row
 				</button>
+
+				<div className="mt-4">
+					<strong>Outstanding Balance:</strong> {formData.currency}{" "}
+					{outstanding.toFixed(2)}
+				</div>
 
 				<div className="mt-8">
 					<button
