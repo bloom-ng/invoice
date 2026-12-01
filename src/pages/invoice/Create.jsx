@@ -19,6 +19,11 @@ function InvoiceCreate({}) {
 			account_number: "0126528905",
 			bank_name: "Wema Bank",
 		},
+		{
+			account_name: "Bybit",
+			account_number: "TAhxVduufTKowcR3zWWZw8LNfrsXozKBEv",
+			bank_name: "TRC 20",
+		},
 	]);
 
 	const [formData, setFormData] = React.useState({
@@ -37,10 +42,7 @@ function InvoiceCreate({}) {
 	const navigate = useNavigate();
 
 	const handleChange = (formKey, value) => {
-		setFormData((preState) => {
-			preState[formKey] = value;
-			return preState;
-		});
+		setFormData((preState) => ({ ...preState, [formKey]: value }));
 	};
 
 	const handleCellChange = (key, col, value) => {
@@ -76,6 +78,13 @@ function InvoiceCreate({}) {
 			setLoading(false);
 		}
 	};
+
+	const isWallet = formData.account_name === "Bybit";
+	const selectedAccountIndex = accountArray.findIndex((account) =>
+		["account_name", "bank_name", "account_number"].every(
+			(key) => account[key] === formData[key]
+		)
+	);
 
 	return (
 		<>
@@ -207,18 +216,11 @@ function InvoiceCreate({}) {
 			<div className="m-5">
 				<h3 className="my-2 font-bold">Payable To</h3>
 				<select
+					aria-label="Payment account"
+					value={selectedAccountIndex < 0 ? "" : selectedAccountIndex}
 					className="mb-2"
 					onChange={(e) => {
 						const selectedAccount = accountArray[e.target.value];
-						// handleChange(
-						// 	"account_name",
-						// 	selectedAccount.account_name
-						// );
-						// handleChange("bank_name", selectedAccount.bank_name);
-						// handleChange(
-						// 	"account_number",
-						// 	selectedAccount.account_number
-						// );
 						setFormData({
 							...formData,
 							account_name: selectedAccount.account_name,
@@ -227,44 +229,49 @@ function InvoiceCreate({}) {
 						});
 					}}
 				>
+					<option value="" disabled>Select a payment account</option>
 					{accountArray.map((account, i) => (
 						<option key={i} value={i}>
-							{account.account_name}
+							{account.account_name === "Bybit" ? "Bybit (TRC 20)" : account.account_name}
 						</option>
 					))}
 				</select>
 
 				<div className="mb-2">
-					<label htmlFor="">Account Name</label>
+					<label htmlFor="account_name">{isWallet ? "Exchange" : "Account Name"}</label>
 					<input
 						type="text"
 						className="border border-gray-300 mx-2 text-gray-900 text-sm  p-0.5"
+						id="account_name"
 						name="account_name"
-						defaultValue={formData?.account_name}
+						value={formData?.account_name ?? ""}
 						onChange={(e) =>
 							handleChange(e.target.name, e.target.value)
 						}
 					/>
 				</div>
 				<div className="mb-2">
-					<label htmlFor="">Bank Name</label>
+					<label htmlFor="bank_name">{isWallet ? "Network" : "Bank Name"}</label>
 					<input
 						type="text"
 						className="border border-gray-300 mx-2 text-gray-900 text-sm  p-0.5"
+						id="bank_name"
 						name="bank_name"
-						defaultValue={formData?.bank_name}
+						value={formData?.bank_name ?? ""}
 						onChange={(e) =>
 							handleChange(e.target.name, e.target.value)
 						}
 					/>
 				</div>
 				<div className="mb-2">
-					<label htmlFor="">Account Number</label>
+					<label htmlFor="account_number">{isWallet ? "Wallet Address" : "Account Number"}</label>
 					<input
 						type="text"
 						className="border border-gray-300 mx-2 text-gray-900 text-sm  p-0.5"
+						id="account_number"
 						name="account_number"
-						defaultValue={formData?.account_number}
+						size={isWallet ? 48 : 20}
+						value={formData?.account_number ?? ""}
 						onChange={(e) =>
 							handleChange(e.target.name, e.target.value)
 						}

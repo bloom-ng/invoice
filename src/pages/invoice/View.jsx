@@ -300,7 +300,7 @@ function InvoiceView() {
 							<div className="w-9/15">
 								<p className="text-md font-bold">Note: </p>
 								<p className="text-sm self-start">
-									Kindly pay to the Account number provided in
+									Kindly pay to the {invoice?.account_name === "Bybit" ? "wallet address" : "Account number"} provided in
 									the invoice, kindly share payment receipt
 									after payment has been made. If for any
 									reason a refund is requested, administrative
@@ -314,10 +314,10 @@ function InvoiceView() {
 										PAY TO : &nbsp;&nbsp;&nbsp;
 									</span>
 									<p className="text-md">
-										{invoice?.account_name}
+										{invoice?.account_name === "Bybit" ? "Exchange: " : ""}{invoice?.account_name}
 									</p>
-									<p>{invoice?.bank_name}</p>
-									<p>{invoice?.account_number}</p>
+									<p>{invoice?.account_name === "Bybit" ? "Network: " : ""}{invoice?.bank_name}</p>
+									<p className="break-all">{invoice?.account_name === "Bybit" ? "Wallet Address: " : ""}{invoice?.account_number}</p>
 								</div>
 							</div>
 						</div>
