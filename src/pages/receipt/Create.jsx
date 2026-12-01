@@ -193,6 +193,21 @@ function Create({}) {
 						required
 					/>
 				</div>
+				{mode === "receipt" && (
+					<div className="mb-2">
+						<label>
+							<input
+								className="mr-2"
+								type="checkbox"
+								name="backdate"
+								onChange={(e) =>
+									handleChange(e.target.name, e.target.checked)
+								}
+							/>
+							Backdate receipt (receipt number uses the date above)
+						</label>
+					</div>
+				)}
 			</div>
 
 			{/* BILL TO */}
